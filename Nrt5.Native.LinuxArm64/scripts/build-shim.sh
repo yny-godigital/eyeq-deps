@@ -30,7 +30,7 @@ cd "$REPO"
 python3 "$PKGDIR/scripts/check-shim-signatures.py" "$GEN"
 
 "$CXX" -shared -fPIC -O2 -s -std=c++17 -I "$PKGDIR/shimsrc/include" \
-  -Wl,-soname,libnrt_csharp_shim.so -Wl,-rpath,'$ORIGIN' \
+  -Wl,-soname,libnrt_csharp_shim.so -Wl,--disable-new-dtags -Wl,-rpath,'$ORIGIN' \
   -o "$OUT" "$GEN/nrt_wrap.cxx" "$VENDOR_LIB"
 
 python3 "$PKGDIR/scripts/check-shim-symbols.py" "$OUT"
