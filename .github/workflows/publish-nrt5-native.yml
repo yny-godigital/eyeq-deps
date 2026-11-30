@@ -7,7 +7,7 @@ on:
         description: 'Package version (e.g. 5.0.3)'
         required: true
         type: string
-        default: '5.0.3'
+        default: '5.0.4'
 
 env:
   DOTNET_VERSION: '9.0.x'
