@@ -21,4 +21,7 @@ Nrt5/Neuro-R_5.0.3_Jetpack_6.2/
 Nrt5.Native/**/bin/
 Nrt5.Native/**/obj/
 Nrt5.Native/.artifacts/
+Nrt5.Native.LinuxArm64/.artifacts/
+Nrt5.Native.LinuxArm64/**/bin/
+Nrt5.Native.LinuxArm64/**/obj/
 Nrt5.Native/tests/__pycache__/

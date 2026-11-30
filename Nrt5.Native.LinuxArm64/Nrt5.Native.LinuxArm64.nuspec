@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>Nrt5.Native.LinuxArm64</id>
+    <version>5.0.4</version>
+    <authors>ChewCW</authors>
+    <description>NRT v5 Linux arm64 runtime libraries and the C# wrapper shim that the Nrt5.Native binding loads.</description>
+    <tags>nrt;neuro-runtime;inference;linux;arm64;jetson</tags>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <dependencies>
+      <group targetFramework="net9.0">
+        <dependency id="Nrt5.Native" version="5.0.4" />
+      </group>
+    </dependencies>
+  </metadata>
+  <files>
+    <file src="runtimes/linux-arm64/native/*" target="runtimes/linux-arm64/native/" />
+    <file src="build/Nrt5.Native.LinuxArm64.targets" target="build/" />
+  </files>
+</package>
