@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
     <PackageId>Nrt5.Native</PackageId>
-    <Version>5.0.3</Version>
+    <Version>5.0.4</Version>
     <Authors>ChewCW</Authors>
     <Description>NRT v5 C# bindings and Windows x64 Release runtime libraries.</Description>
     <PackageTags>nrt;neuro-runtime;inference;windows;x64</PackageTags>
