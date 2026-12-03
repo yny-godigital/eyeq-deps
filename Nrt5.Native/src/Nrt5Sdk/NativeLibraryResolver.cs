@@ -24,9 +24,16 @@ namespace nrt
       if (libraryName != "nrt" || !OperatingSystem.IsLinux())
         return IntPtr.Zero;
 
-      return NativeLibrary.TryLoad(ShimFileName, assembly, searchPath, out IntPtr handle)
-        ? handle
-        : IntPtr.Zero;
+      if (!NativeLibrary.TryLoad(ShimFileName, assembly, searchPath, out IntPtr handle))
+      {
+        // Returning Zero would let .NET probe "nrt" and bind the vendor libnrt.so,
+        // which exports no CSharp_nrt_* entry points and fails later with a
+        // misleading EntryPointNotFoundException. Fail here with the real cause.
+        throw new DllNotFoundException(
+          $"failed to load {ShimFileName} from the application directory");
+      }
+
+      return handle;
     }
   }
 }
