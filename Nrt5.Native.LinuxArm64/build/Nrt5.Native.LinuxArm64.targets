@@ -1,0 +1,20 @@
+<!-- Nrt5.Native.LinuxArm64/build/Nrt5.Native.LinuxArm64.targets -->
+<Project>
+  <PropertyGroup>
+    <_Nrt5LinuxArm64Deploy Condition="'$(RuntimeIdentifier)' == 'linux-arm64'">true</_Nrt5LinuxArm64Deploy>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(_Nrt5LinuxArm64Deploy)' == 'true'">
+    <_Nrt5LinuxArm64NativeFiles Include="$(MSBuildThisFileDirectory)../runtimes/linux-arm64/native/*" />
+  </ItemGroup>
+
+  <Target Name="CopyNrt5LinuxArm64NativeBuildAssets" AfterTargets="CopyFilesToOutputDirectory"
+          Condition="'@(_Nrt5LinuxArm64NativeFiles)' != '' And '$(DesignTimeBuild)' != 'true'">
+    <Copy SourceFiles="@(_Nrt5LinuxArm64NativeFiles)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="CopyNrt5LinuxArm64NativePublishAssets" AfterTargets="Publish"
+          Condition="'@(_Nrt5LinuxArm64NativeFiles)' != '' And '$(PublishDir)' != '' And '$(DesignTimeBuild)' != 'true'">
+    <Copy SourceFiles="@(_Nrt5LinuxArm64NativeFiles)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.Build.NoTargets/3.7.56">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <PackageId>Nrt5.Native.LinuxArm64</PackageId>
+    <Version>5.0.4</Version>
+    <Authors>ChewCW</Authors>
+    <Description>NRT v5 Linux arm64 runtime libraries and the C# wrapper shim that the Nrt5.Native binding loads.</Description>
+    <PackageTags>nrt;neuro-runtime;inference;linux;arm64;jetson</PackageTags>
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <NoPackageAnalysis>false</NoPackageAnalysis>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <NuspecFile>$(MSBuildProjectDirectory)/Nrt5.Native.LinuxArm64.nuspec</NuspecFile>
+    <NuspecBasePath>$(MSBuildProjectDirectory)</NuspecBasePath>
+  </PropertyGroup>
+
+</Project>

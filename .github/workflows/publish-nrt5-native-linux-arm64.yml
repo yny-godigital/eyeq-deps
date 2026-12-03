@@ -1,0 +1,100 @@
+# .github/workflows/publish-nrt5-native-linux-arm64.yml
+name: Publish Nrt5.Native.LinuxArm64
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Package version (e.g. 5.0.4)'
+        required: true
+        type: string
+        default: '5.0.4'
+
+env:
+  DOTNET_VERSION: '9.0.x'
+  PACKAGE_PROJECT: Nrt5.Native.LinuxArm64/Nrt5.Native.LinuxArm64.csproj
+  NATIVE_DIR: Nrt5.Native.LinuxArm64/runtimes/linux-arm64/native
+  GITHUB_FEED: https://nuget.pkg.github.com/yny-godigital/index.json
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Pull Linux arm64 natives from LFS
+        run: git lfs pull --include='Nrt5.Native.LinuxArm64/runtimes/linux-arm64/native/*'
+
+      - name: Validate version against the nuspec
+        run: |
+          pinned=$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' \
+            Nrt5.Native.LinuxArm64/Nrt5.Native.LinuxArm64.nuspec | head -1)
+          if [ "$VERSION" != "$pinned" ]; then
+            echo "::error::Version '$VERSION' does not match the nuspec version '$pinned'. The package version is pinned to the vendor's release; dispatch with '$pinned'."
+            exit 1
+          fi
+          echo "OK: version $VERSION matches the nuspec"
+
+      - name: Validate native files (four aarch64 ELF binaries, not LFS pointers)
+        run: |
+          count=$(find "$NATIVE_DIR" -maxdepth 1 -type f | wc -l)
+          if [ "$count" -ne 4 ]; then
+            echo "::error::$NATIVE_DIR holds $count files — expected exactly 4."
+            exit 1
+          fi
+          if grep -l 'git-lfs' "$NATIVE_DIR"/* >/dev/null 2>&1; then
+            echo "::error::Native files are git LFS pointers. Run 'git lfs pull' before packing."
+            exit 1
+          fi
+          for f in "$NATIVE_DIR"/*; do
+            if ! file -b "$f" | grep -q '^ELF 64-bit LSB shared object, ARM aarch64'; then
+              echo "::error::$f is not an aarch64 ELF shared object: $(file -b "$f")"
+              exit 1
+            fi
+          done
+          echo "OK: 4 aarch64 native files"
+
+      - name: Symbol gate
+        run: |
+          python3 Nrt5.Native.LinuxArm64/scripts/check-shim-symbols.py \
+            "$NATIVE_DIR/libnrt_csharp_shim.so"
+
+      - name: Pack and validate contents
+        run: |
+          dotnet pack "$PACKAGE_PROJECT" -c Release -p:PackageVersion="$VERSION" \
+            -o Nrt5.Native.LinuxArm64/.artifacts
+          package="Nrt5.Native.LinuxArm64/.artifacts/Nrt5.Native.LinuxArm64.$VERSION.nupkg"
+          packed=$(unzip -Z1 "$package" | grep -c '^runtimes/linux-arm64/native/')
+          if [ "$packed" -ne 4 ]; then
+            echo "::error::$package contains $packed native files — expected 4."
+            exit 1
+          fi
+          unzip -Z1 "$package" | grep -qx 'build/Nrt5.Native.LinuxArm64.targets' \
+            || { echo "::error::$package is missing build/Nrt5.Native.LinuxArm64.targets"; exit 1; }
+          if unzip -Z1 "$package" | grep -q '^lib/'; then
+            echo "::error::$package must not carry a managed assembly"
+            exit 1
+          fi
+          unzip -p "$package" '*.nuspec' | grep -q '<dependency id="Nrt5.Native" version="5.0.4"' \
+            || { echo "::error::$package does not depend on Nrt5.Native 5.0.4"; exit 1; }
+          echo "OK: $package carries 4 natives, the targets file and the Nrt5.Native dependency"
+
+      - name: Push to GitHub Packages
+        run: |
+          dotnet nuget push "Nrt5.Native.LinuxArm64/.artifacts/Nrt5.Native.LinuxArm64.$VERSION.nupkg" \
+            --source "${{ env.GITHUB_FEED }}" \
+            --api-key "${{ secrets.GITHUB_TOKEN }}" \
+            --skip-duplicate

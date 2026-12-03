@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <Compile Include="Generated/nrt.cs" />
+    <Compile Include="NativeLibraryResolver.cs" />
   </ItemGroup>
 
 </Project>
