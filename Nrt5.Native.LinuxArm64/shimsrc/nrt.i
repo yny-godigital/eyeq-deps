@@ -64,7 +64,7 @@
       temp.push_back(wchar_t(cu));
       ++i;
     }
-    $1 = temp.c_str();
+    $1 = temp.data();
   }
 %}
 %{
