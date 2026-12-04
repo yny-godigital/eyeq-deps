@@ -18,6 +18,11 @@ internal static class Program
             return 2;
         }
 
+        if (Array.Exists(args, a => a == "--list"))
+        {
+            foreach (var t in Tracks.All) Out("track=" + t.Name + " kind=" + t.Kind + " model=" + t.ModelRel);
+            return 0;
+        }
         string full = Path.GetFullPath(args[0]);
         Out("pwd=" + Directory.GetCurrentDirectory());
         Out("path=" + full);
