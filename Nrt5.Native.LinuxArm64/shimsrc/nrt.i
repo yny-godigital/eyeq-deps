@@ -75,6 +75,18 @@
 #include "nrt.h"
 %}
 %feature("director") nrt::FlowchartResult::Visitor;
+// Turn vendor C++ throws (e.g. "model file open fail") into catchable
+// .NET exceptions. Without this an uncaught std::runtime_error runs
+// terminate() and the process aborts with exit 134 and no stack.
+// C# declarations are unchanged, so both check scripts still pass.
+%exception {
+  try {
+    $action
+  } catch (const std::exception &e) {
+    SWIG_CSharpSetPendingException(SWIG_CSharpApplicationException, e.what());
+    return $null;
+  }
+}
 %include "nrt.h"
 %template(StringVector) std::vector<std::string>;
 %template(FloatVector) std::vector<float>;
