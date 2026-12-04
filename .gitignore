@@ -25,3 +25,4 @@ Nrt5.Native.LinuxArm64/.artifacts/
 Nrt5.Native.LinuxArm64/**/bin/
 Nrt5.Native.LinuxArm64/**/obj/
 Nrt5.Native/tests/__pycache__/
+Nrt5.Native.LinuxArm64/smoke/Nrt5Smoke/nrt_sample/
