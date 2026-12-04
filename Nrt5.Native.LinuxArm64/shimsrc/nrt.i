@@ -35,6 +35,38 @@
 %typemap(imtype, out="global::System.IntPtr") void *buff "global::System.IntPtr";
 // CSharp_nrt_Device_get_gpu_mem_info UInt64 out params: ref ulong
 %typemap(imtype, inoutattributes="[global::System.Runtime.InteropServices.In, global::System.Runtime.InteropServices.Out]") unsigned long long &free_mem, unsigned long long &total_mem "ref ulong";
+// Linux wchar_t fix: native wchar_t is UTF-32 (4 bytes) but .NET LPWStr is
+// always UTF-16. Default SWIG passes the pointer straight through, so every
+// path arrives garbled and the Model load fails. Keep the C# declaration
+// ([MarshalAs(LPWStr)]string) identical and only reinterpret the native
+// buffer as UTF-16, decoding it to wchar_t here. C# signatures are
+// unchanged, so check-shim-signatures.py still passes.
+%typemap(ctype) const wchar_t * "unsigned short const *"
+%typemap(in) const wchar_t * (std::wstring temp) %{
+  if (!$input) {
+    $1 = nullptr;
+  } else {
+    size_t u16len = 0;
+    while ($input[u16len] != 0) ++u16len;
+    temp.clear();
+    temp.reserve(u16len);
+    for (size_t i = 0; i < u16len;) {
+      unsigned short cu = $input[i];
+      if (cu >= 0xD800 && cu <= 0xDBFF && (i + 1) < u16len) {
+        unsigned short lo = $input[i + 1];
+        if (lo >= 0xDC00 && lo <= 0xDFFF) {
+          unsigned int cp = 0x10000u + ((unsigned int)(cu - 0xD800) << 10) + (unsigned int)(lo - 0xDC00);
+          temp.push_back(wchar_t(cp));
+          i += 2;
+          continue;
+        }
+      }
+      temp.push_back(wchar_t(cu));
+      ++i;
+    }
+    $1 = temp.c_str();
+  }
+%}
 %{
 #include "nrt.h"
 %}

@@ -28,9 +28,20 @@ namespace nrt
       {
         // Returning Zero would let .NET probe "nrt" and bind the vendor libnrt.so,
         // which exports no CSharp_nrt_* entry points and fails later with a
-        // misleading EntryPointNotFoundException. Fail here with the real cause.
-        throw new DllNotFoundException(
-          $"failed to load {ShimFileName} from the application directory");
+        // misleading EntryPointNotFoundException. Fail here with the real cause:
+        // TryLoad hides whether the file is absent or a dependency of the shim
+        // or the vendor chain could not resolve, so load once more and surface
+        // the operating system error message.
+        try
+        {
+          handle = NativeLibrary.Load(ShimFileName, assembly, searchPath);
+        }
+        catch (Exception loadError)
+        {
+          throw new DllNotFoundException(
+            $"failed to load {ShimFileName} from the application directory; " +
+            "the vendor libnrt.so dependency chain must resolve too", loadError);
+        }
       }
 
       return handle;
