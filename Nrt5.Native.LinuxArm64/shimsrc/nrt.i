@@ -42,6 +42,10 @@
 // buffer as UTF-16, decoding it to wchar_t here. C# signatures are
 // unchanged, so check-shim-signatures.py still passes.
 %typemap(ctype) const wchar_t * "unsigned short const *"
+// The input buffer is owned by the .NET marshaller; nothing to free.
+// Without this, SWIG's default freearg runs against the reinterpreted
+// pointer and corrupts the heap (double free in tcache).
+%typemap(freearg) const wchar_t * ""
 %typemap(in) const wchar_t * (std::wstring temp) %{
   if (!$input) {
     $1 = nullptr;
