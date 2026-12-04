@@ -26,6 +26,7 @@ internal static class Program
         Out("data=" + dataDir);
         bool anyFail = false;
         foreach (var row in Tracks.All) if (!Verify.VerifyRow(row, dataDir, Out)) anyFail = true;
+        try { global::nrt.nrt.cleanup(); } catch (Exception ex) { Out("cleanup_error=" + ex.Message); }
         Out("result=" + (anyFail ? "fail" : "ok"));
         return anyFail ? 4 : 0;
     }
